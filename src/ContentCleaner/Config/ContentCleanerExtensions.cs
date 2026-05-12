@@ -34,11 +34,7 @@ namespace ContentCleaner.Config
         {
             return builder.UseEndpoints(endpoints =>
             {
-                endpoints.MapControllerRoute(
-                    name: "ContentCleanerAdmin",
-                    pattern: "{controller=ContentCleanerAdmin}/{action=Index}/{id?}"
-                    );
-                endpoints.MapControllerRoute("ContentCleanerAdminApi", "api/{controller}/{action}/{id?}");
+                endpoints.MapControllers();
             });
         }
     }
