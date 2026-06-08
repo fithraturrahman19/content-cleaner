@@ -84,6 +84,32 @@ namespace ContentCleaner.Controllers
             }
         }
 
+        [HttpDelete]
+        [Route("/missing.properties/api/[action]")]
+        public IActionResult DeleteAll()
+        {
+            try
+            {
+                var missingProperties = _contentService.GetMissingProperties().ToList();
+
+                foreach (var property in missingProperties)
+                {
+                    DeleteItem(property.Id.ToString());
+                }
+
+                return new OkResult();
+            }
+            catch (Exception ex)
+            {
+                return new ContentResult
+                {
+                    StatusCode = (int)HttpStatusCode.InternalServerError,
+                    ContentType = "application/json",
+                    Content = $"Error - {ex.Message}"
+                };
+            }
+        }
+
         private void DeleteItem(string id)
         {
             var propertyDefinition = _propertyDefinitionRepository.Load(int.Parse(id));

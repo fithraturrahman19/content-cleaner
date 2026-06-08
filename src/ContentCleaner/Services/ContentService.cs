@@ -91,7 +91,8 @@ namespace ContentCleaner.Services
                                  from property in type.PropertyDefinitions.Where(property => IsMissingModelProperty(property))
                                  select new MissingPropertiesDataViewModel
                                  {
-                                     Id=property.ID,
+                                     Id = property.ID,
+                                     ContentTypeName = type.Name,
                                      Name = property.Name,
                                  };
 

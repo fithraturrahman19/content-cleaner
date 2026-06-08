@@ -19,23 +19,22 @@
     <div @Html.ApplyPlatformNavigation()>
         <main class="container">
             <div class="bg-body-tertiary p-5 rounded">
-                <h1>Missing Properties</h1>
-                <p class="lead">Please choose the property you wish to delete:</p>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h1>Missing Properties</h1>
+                        <p class="lead mb-0">Please choose the property you wish to delete:</p>
+                    </div>
+                    <button id="cleanAllBtn" type="button" class="btn btn-danger"><i class="fa fa-trash"></i> Clean All</button>
+                </div>
                 <table id="properties" class="display" style="width:100%;">
                     <thead>
                         <tr>
                             <th>Id</th>
+                            <th>Content Type</th>
                             <th>Name</th>
                             <th></th>
                         </tr>
                     </thead>
-                    <tfoot>
-                        <tr>
-                            <th>Id</th>
-                            <th>Name</th>
-                            <th></th>
-                        </tr>
-                    </tfoot>
                 </table>
             </div>
         </main>
@@ -53,14 +52,33 @@
 
             function DeletePropertyById(id) {
 
-                fetch('/missing.properties/api/delete?id=' + id, {
+                return fetch('/missing.properties/api/delete?id=' + id, {
                     method: 'DELETE',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: null
-                })
+                });
             }
+
+            function DeleteAll() {
+
+                return fetch('/missing.properties/api/deleteall', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: null
+                });
+            }
+
+            $('#cleanAllBtn').on('click', function () {
+                if (confirm('Are you sure you want to delete all missing properties? This cannot be undone.')) {
+                    DeleteAll().then(function () {
+                        GetMissingProperties();
+                    });
+                }
+            });
 
             function GetMissingProperties() {
 
@@ -72,6 +90,7 @@
                     ajax: '/missing.properties/api/getmissingproperties',
                     columns: [
                         { data: 'id' },
+                        { data: 'contentTypeName' },
                         { data: 'name' },
                         {
                             data: null,
@@ -91,8 +110,9 @@
 
                 table.on('click', 'button', function (e) {
                     let data = table.row(e.target.closest('tr')).data();
-                    DeletePropertyById(data.id);
-                    GetMissingProperties();
+                    DeletePropertyById(data.id).then(function () {
+                        GetMissingProperties();
+                    });
                 });
             }
 
